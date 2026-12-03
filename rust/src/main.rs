@@ -97,12 +97,15 @@ fn providers() -> [Provider; 4] {
     ]
 }
 
-fn validate_model(provider: &str, model: &str) {
-    if model.is_empty()
-        || !model
+fn is_valid_model_id(model: &str) -> bool {
+    !model.is_empty()
+        && model
             .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b". _:/-".contains(&b) && b != b' ')
-    {
+            .all(|b| b.is_ascii_alphanumeric() || b"._:/-".contains(&b))
+}
+
+fn validate_model(provider: &str, model: &str) {
+    if !is_valid_model_id(model) {
         fail(format!(
             "Invalid model ID for {provider}. Use only letters, digits, dot, underscore, colon, slash, and hyphen."
         ));
@@ -244,14 +247,14 @@ mod tests {
     #[test]
     fn model_ids_allow_expected_characters() {
         for model in ["gpt-oss-20b", "provider/model:v2.1", "model_name"] {
-            assert!(model.bytes().all(|b| b.is_ascii_alphanumeric() || b"._:/-".contains(&b)));
+            assert!(is_valid_model_id(model));
         }
     }
 
     #[test]
     fn model_ids_reject_quotes_and_spaces() {
         for model in ["bad model", "bad\"model", "bad\nmodel"] {
-            assert!(!model.bytes().all(|b| b.is_ascii_alphanumeric() || b"._:/-".contains(&b)));
+            assert!(!is_valid_model_id(model));
         }
     }
 
