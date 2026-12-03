@@ -2,7 +2,7 @@ name: Repository validation
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "rust-migration"]
     paths:
       - "README*.md"
       - "Dockerfile"
