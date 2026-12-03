@@ -1,3 +1,9 @@
+FROM rust:1-bookworm AS rust-builder
+WORKDIR /build
+COPY rust/Cargo.toml ./Cargo.toml
+COPY rust/src ./src
+RUN cargo build --release
+
 FROM ubuntu:26.04
 ARG DEBIAN_FRONTEND=noninteractive
 ARG TTYD_VERSION=1.7.7
@@ -69,6 +75,7 @@ RUN set -eux; \
 RUN cd /usr/local/share/hermes-agent && \
     python3 -c "from pm import sync_venv; sync_venv(['all', 'messaging'], explicit=True)"
 
+COPY --from=rust-builder /build/target/release/hermes-railway /usr/local/bin/hermes-railway
 COPY ubuntu/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY ubuntu/system-banner.sh /etc/profile.d/00-system-banner.sh
 COPY ubuntu/start-hermes /usr/local/bin/start-hermes
@@ -81,4 +88,4 @@ RUN chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/start-hermes /etc/pro
     && chmod 0755 /opt/data /usr/local/share/hermes-tools
 
 EXPOSE 8080
-ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+ENTRYPOINT ["/usr/local/bin/hermes-railway", "ubuntu"]
