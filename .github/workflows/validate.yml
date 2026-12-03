@@ -14,7 +14,8 @@ on:
       - "env-examples/**"
       - "variables/**"
       - "ubuntu/**"
-      - "scripts/**"\n      - "rust/**"
+      - "scripts/**"
+      - "rust/**"
       - "*.sh"
       - ".gitignore"
       - ".github/workflows/validate.yml"
@@ -31,6 +32,7 @@ on:
       - "variables/**"
       - "ubuntu/**"
       - "scripts/**"
+      - "rust/**"
       - "*.sh"
       - ".gitignore"
       - ".github/workflows/validate.yml"
@@ -49,7 +51,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Test and build Rust launcher\n        working-directory: rust\n        run: |\n          cargo test\n          cargo build --release\n      - name: Validate repository configuration
+      - name: Test and build Rust launcher
+        working-directory: rust
+        run: |
+          cargo test
+          cargo build --release
+      - name: Validate repository configuration
         run: python scripts/validate_repo.py
       - name: Test Variables-mode provider configuration
         run: python scripts/test_deploy_modes.py
