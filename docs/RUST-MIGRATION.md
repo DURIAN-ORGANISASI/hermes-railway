@@ -1,36 +1,37 @@
-# Rust launcher migration
+# Rust migration
 
-The `rust-migration` branch introduces a small Rust executable for the root Railway service (Dashboard and Variables/Gateway modes).
+The `rust-migration` branch moves repository-owned deployment orchestration into a Rust executable. Both Railway images compile the same Rust crate; the Ubuntu image uses the Rust runtime for storage preparation, Gateway supervision, terminal startup, and utility commands.
 
-## What runs in Rust
+## Implemented in Rust
 
-- Selects the Dashboard or Variables deployment mode.
-- Validates Dashboard credentials and sets the Hermes Dashboard environment.
-- Normalizes the `GOOGLE_API_KEY` alias to `GEMINI_API_KEY`.
-- Builds the Hermes provider configuration for Groq, Mistral, NVIDIA, and Gemini.
-- Writes `config.yaml` through a private temporary file and atomic rename.
-- Replaces itself with the official Hermes `/init` process so the upstream supervisor remains in charge.
+- Root service mode selection (Dashboard and Variables).
+- Dashboard credential validation and environment setup.
+- Provider configuration generation for Groq, Mistral, NVIDIA, and Gemini, including fallback priority and atomic private config writes.
+- Ubuntu Terminal credential validation.
+- Persistent-volume preparation and relocation of rebuildable Hermes caches/tools.
+- Gateway auto-start supervision, lock handling, and configuration-change monitoring.
+- ttyd startup with terminal credentials passed as an argument.
+- Start, banner, and basic connectivity troubleshooting commands.
 
-## What intentionally remains unchanged
+## Compatibility boundary
 
-- Hermes Agent itself remains the upstream Python application. This repository wraps and deploys it; it does not reimplement the agent.
-- The Ubuntu Terminal image still uses Bash for OS setup, storage relocation, Gateway supervision, and ttyd process management.
-- Python repository validation and documentation checks remain development/CI tools, not production services.
-- The existing shell helpers are retained temporarily for compatibility and comparison while the Rust launcher is validated.
+- Hermes Agent itself is still the upstream Python application installed from the official image/installer. This repository does not contain the agent's implementation, so replacing its internal Python runtime would require a separate upstream fork and a full reimplementation of its features.
+- Bash remains the interactive login shell presented inside ttyd. Small shell files are compatibility shims only; they delegate to the Rust binary.
+- The Python repository-check scripts remain in the source tree as legacy development utilities. The active CI workflow now prioritizes Rust tests/builds and Docker image builds.
 
 ## Build and test
 
-From the `rust/` directory:
+From `rust/`:
 
 ```sh
 cargo test
 cargo build --release
 ```
 
-The root Dockerfile uses a multi-stage build: Rust is compiled in a builder stage, and only the launcher binary is copied into the official Hermes runtime image. Railway continues to detect the root `Dockerfile`.
+Both Dockerfiles compile the Rust executable in a multi-stage build. CI also builds the Dashboard/Variables image and the Ubuntu Terminal image.
 
-This migration does not claim a measured RAM reduction yet. The Rust launcher replaces a small amount of shell orchestration; Hermes' Python runtime and its model/provider workloads remain the main runtime components. Compare Railway memory metrics before and after deployment to measure the actual effect.
+No RAM reduction is claimed without measurements. The upstream Hermes Python runtime and its model/provider workloads remain present.
 
 ## Rollout
 
-This work is isolated on the `rust-migration` branch. Run CI and deploy it to a separate Railway service first. Do not replace the currently working production service until Dashboard login, Variables mode, provider fallback generation, persistent storage, and Gateway startup have all been verified.
+All changes are isolated on `rust-migration`; `main` is not modified. Deploy to a separate Railway service first and verify Dashboard login, provider selection/fallbacks, persistent data, Gateway restart behavior, and terminal access before switching production.

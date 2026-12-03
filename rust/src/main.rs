@@ -6,6 +6,7 @@ use std::os::unix::process::CommandExt;
 use std::path::PathBuf;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
+mod ubuntu;
 
 const HOME: &str = "/opt/data";
 const UPSTREAM_INIT: &str = "/init";
@@ -208,7 +209,8 @@ fn exec_hermes(args: impl Iterator<Item = std::ffi::OsString>) -> ! {
 }
 
 fn run() {
-    let args: Vec<_> = env::args_os().skip(1).collect();
+    let mut args: Vec<_> = env::args_os().skip(1).collect();
+    if args.first().and_then(|x| x.to_str()).map(|x| ["dashboard", "variables"].contains(&x)).unwrap_or(false) { args.remove(0); }
     let mode = {
         let configured = value("DEPLOY_MODE");
         if configured.is_empty() { "dashboard".to_owned() } else { configured }
@@ -237,6 +239,14 @@ fn run() {
 }
 
 fn main() {
+    let args: Vec<String> = env::args().skip(1).collect();
+    if let Some(code) = ubuntu::dispatch(&args) { std::process::exit(if code == std::process::ExitCode::SUCCESS { 0 } else { 1 }); }
+    match args.first().map(String::as_str) {
+        Some("dashboard") => env::set_var("DEPLOY_MODE", "dashboard"),
+        Some("variables") => env::set_var("DEPLOY_MODE", "variables"),
+        Some("generate-config") => { env::set_var("DEPLOY_MODE", "variables"); generate_config(); return; },
+        _ => {}
+    }
     run();
 }
 
