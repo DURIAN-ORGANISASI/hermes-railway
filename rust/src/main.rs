@@ -240,7 +240,7 @@ fn run() {
 
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
-    if let Some(code) = ubuntu::dispatch(&args) { std::process::exit(code.to_u8() as i32); }
+    if let Some(code) = ubuntu::dispatch(&args) { std::process::exit(if code == std::process::ExitCode::SUCCESS { 0 } else { 1 }); }
     match args.first().map(String::as_str) {
         Some("dashboard") => env::set_var("DEPLOY_MODE", "dashboard"),
         Some("variables") => env::set_var("DEPLOY_MODE", "variables"),
