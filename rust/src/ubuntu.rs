@@ -12,7 +12,7 @@ fn relocate(src:&Path,dst:&Path)->Result<(),String>{
  }else{fs::create_dir_all(dst).map_err(|e|e.to_string())?}
  std::os::unix::fs::symlink(dst,src).map_err(|e|e.to_string())
 }
-fn copy_dir(a:&Path,b:&Path)->Result<(),String>{for e in fs::read_dir(a).map_err(|e|e.to_string())?{let e=e.map_err(|e|e.to_string())?;let s=e.path();let d=b.join(e.file_name());let t=e.file_type().map_err(|e|e.to_string())?;if t.is_dir(){fs::create_dir_all(&d).map_err(|e|e.to_string())?;copy_dir(&s,&d)?}else if t.is_file(){fs::copy(&s,&d).map_err(|e|e.to_string())?}}Ok(())}
+fn copy_dir(a:&Path,b:&Path)->Result<(),String>{for e in fs::read_dir(a).map_err(|e|e.to_string())?{let e=e.map_err(|e|e.to_string())?;let s=e.path();let d=b.join(e.file_name());let t=e.file_type().map_err(|e|e.to_string())?;if t.is_dir(){fs::create_dir_all(&d).map_err(|e|e.to_string())?;copy_dir(&s,&d)?}else if t.is_file(){fs::copy(&s,&d).map_err(|e|e.to_string())?;}}Ok(())}
 fn gateway(home:PathBuf){loop{if !home.join("config.yaml").is_file(){eprintln!("Hermes config not found; waiting for setup.");thread::sleep(Duration::from_secs(5));continue}let s=Command::new("flock").arg("-n").arg(home.join(".gateway.lock")).args(["hermes","gateway","run"]).status();eprintln!("Gateway exited ({s:?}); retrying.");thread::sleep(Duration::from_secs(5));}}
 fn hash(b:&[u8])->u64{b.iter().fold(14695981039346656037u64,|h,x|(h^*x as u64).wrapping_mul(1099511628211))}
 fn watcher(home:PathBuf){thread::spawn(move||{let p=home.join("config.yaml");let mut old=0;loop{if let Ok(b)=fs::read(&p){let n=hash(&b);if old!=0&&old!=n{let _=Command::new("pkill").args(["-f","^hermes gateway run$"]).status();}old=n;}thread::sleep(Duration::from_secs(5));}});}
