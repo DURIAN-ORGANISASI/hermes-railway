@@ -6,6 +6,7 @@ use std::os::unix::process::CommandExt;
 use std::path::PathBuf;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
+mod ubuntu;
 
 const HOME: &str = "/opt/data";
 const UPSTREAM_INIT: &str = "/init";
@@ -237,6 +238,8 @@ fn run() {
 }
 
 fn main() {
+    let args: Vec<String> = env::args().skip(1).collect();
+    if let Some(code) = ubuntu::dispatch(&args) { std::process::exit(code); }
     run();
 }
 
