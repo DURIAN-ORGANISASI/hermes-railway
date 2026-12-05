@@ -18,6 +18,7 @@ The default branch now uses one Rust launcher binary for repository-owned Railwa
 ## Compatibility boundary
 
 - Hermes Agent itself remains the official upstream application. Its agent, tools, memory, providers, and messaging implementation are upstream; this repository does not claim to have rewritten those internals in Rust.
+- Root Docker modes hand execution to the upstream `docker/entrypoint-dispatch.sh`, preserving its stage2 bootstrap and its PID-1 / wrapped-runtime fallback behavior.
 - Bash remains the interactive login shell presented inside ttyd. Small shell files are compatibility shims that delegate to the Rust binary.
 - Python remains in the repository for static checks and black-box smoke tests. It is development/test tooling, not the runtime orchestrator.
 

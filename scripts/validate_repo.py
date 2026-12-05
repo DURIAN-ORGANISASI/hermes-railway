@@ -37,7 +37,7 @@ for token in ("FROM rust:1-bookworm AS rust-builder","COPY rust/Cargo.lock ./Car
     if token not in ubuntu: ERRORS.append(f"Ubuntu Dockerfile missing: {token}")
 
 main_rs=read("rust/src/main.rs")
-for token in ("validate_dashboard","generate_config","write_config","create_new(true)",".mode(0o600)","fallback_providers:",
+for token in ("validate_dashboard","generate_config","write_config","create_new(true)",".mode(0o600)","UPSTREAM_DISPATCH","/opt/hermes/docker/entrypoint-dispatch.sh","fallback_providers:",
               "GROQ_API_KEY","MISTRAL_API_KEY","NVIDIA_API_KEY","GEMINI_API_KEY","GOOGLE_API_KEY","Invalid DEPLOY_MODE"):
     if token not in main_rs: ERRORS.append(f"Rust launcher missing behavior: {token}")
 ubuntu_rs=read("rust/src/ubuntu.rs")
@@ -45,6 +45,8 @@ for token in ("fn gateway(","fn watcher(","fn relocate(","fn copy_dir(","file_ty
               ".stderr(Stdio::piped())","forward_ttyd_stderr","redact_ttyd_line",".spawn()","child.wait()","HERMES_AUTOSTART","flock"):
     if token not in ubuntu_rs: ERRORS.append(f"Rust Ubuntu runtime missing behavior: {token}")
 if ".exec()" in ubuntu_rs: ERRORS.append("Ubuntu Rust launcher must stay alive while ttyd and supervisor threads run")
+if 'const UPSTREAM_INIT: &str = "/init"' in main_rs or "UPSTREAM_WRAPPER" in main_rs:
+    ERRORS.append("Root launcher must use upstream entrypoint-dispatch.sh rather than bypassing the dispatcher")
 
 wrappers={
  "railway-entrypoint.sh":"/usr/local/bin/hermes-railway",

@@ -9,8 +9,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 mod ubuntu;
 
 const HOME: &str = "/opt/data";
-const UPSTREAM_INIT: &str = "/init";
-const UPSTREAM_WRAPPER: &str = "/opt/hermes/docker/main-wrapper.sh";
+// Call the official dispatcher rather than /init directly. It selects the
+// supervised PID-1 path or the supported non-PID-1 fallback, including the
+// upstream stage2 bootstrap in both cases.
+const UPSTREAM_DISPATCH: &str = "/opt/hermes/docker/entrypoint-dispatch.sh";
 
 fn value(key: &str) -> String {
     env::var(key).unwrap_or_default()
@@ -205,8 +207,8 @@ fn generate_config() {
 }
 
 fn exec_hermes(args: impl Iterator<Item = std::ffi::OsString>) -> ! {
-    let mut command = Command::new(UPSTREAM_INIT);
-    command.arg(UPSTREAM_WRAPPER).args(args);
+    let mut command = Command::new(UPSTREAM_DISPATCH);
+    command.args(args);
     let error = command.exec();
     fail(format!("Could not start upstream Hermes process: {error}"));
 }
@@ -275,6 +277,14 @@ mod tests {
     fn provider_priority_is_stable() {
         let names: Vec<_> = providers().iter().map(|p| p.name).collect();
         assert_eq!(names, ["custom:groq", "custom:mistral", "nvidia", "gemini"]);
+    }
+
+    #[test]
+    fn upstream_dispatcher_is_used_for_both_runtime_modes() {
+        assert_eq!(
+            UPSTREAM_DISPATCH,
+            "/opt/hermes/docker/entrypoint-dispatch.sh"
+        );
     }
 
     #[test]
