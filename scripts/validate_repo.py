@@ -42,9 +42,11 @@ for token in ("validate_dashboard","generate_config","write_config","create_new(
     if token not in main_rs: ERRORS.append(f"Rust launcher missing behavior: {token}")
 ubuntu_rs=read("rust/src/ubuntu.rs")
 for token in ("fn gateway(","fn watcher(","fn relocate(","fn copy_dir(","file_type().is_symlink()","symlink(target",
-              ".stderr(Stdio::piped())","forward_ttyd_stderr","redact_ttyd_line",".spawn()","child.wait()","HERMES_AUTOSTART","flock"):
+              ".stderr(Stdio::piped())","forward_ttyd_stderr","redact_ttyd_line","GATEWAY_PROCESS_PATTERN","hermes gateway run$",".spawn()","child.wait()","HERMES_AUTOSTART","flock"):
     if token not in ubuntu_rs: ERRORS.append(f"Rust Ubuntu runtime missing behavior: {token}")
 if ".exec()" in ubuntu_rs: ERRORS.append("Ubuntu Rust launcher must stay alive while ttyd and supervisor threads run")
+if '"^hermes gateway run$"' in ubuntu_rs:
+    ERRORS.append("Gateway reload pattern must match the Python console-script path, not only an argv[0] of 'hermes'")
 if 'const UPSTREAM_INIT: &str = "/init"' in main_rs or "UPSTREAM_WRAPPER" in main_rs:
     ERRORS.append("Root launcher must use upstream entrypoint-dispatch.sh rather than bypassing the dispatcher")
 

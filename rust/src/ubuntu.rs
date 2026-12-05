@@ -154,9 +154,11 @@ fn hash(bytes: &[u8]) -> u64 {
     })
 }
 
+const GATEWAY_PROCESS_PATTERN: &str = "hermes gateway run$";
+
 fn restart_gateway() {
     match Command::new("pkill")
-        .args(["-f", "^hermes gateway run$"])
+        .args(["-f", GATEWAY_PROCESS_PATTERN])
         .status()
     {
         Ok(status) if status.success() => {
@@ -477,6 +479,12 @@ mod tests {
             "hermes-railway-{label}-{}-{nonce}",
             std::process::id()
         ))
+    }
+
+    #[test]
+    fn gateway_process_pattern_matches_python_console_entrypoint() {
+        assert_eq!(GATEWAY_PROCESS_PATTERN, "hermes gateway run$");
+        assert!(!GATEWAY_PROCESS_PATTERN.starts_with('^'));
     }
 
     #[test]
