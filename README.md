@@ -186,7 +186,7 @@ Image Ubuntu repo ini memasang dependensi messaging Hermes (adapter Telegram/Dis
 - **Keamanan penting:** shell berjalan sebagai root di dalam container. Log Railway sebelumnya menampilkan kredensial ttyd dalam bentuk Base64 (Base64 bukan enkripsi); jika kredensial pernah tercetak pada log, segera rotasi `TERMINAL_PASSWORD`, simpan, lalu redeploy. Jangan menyimpan rahasia di GitHub.
 
 > [!NOTE]
-> Railway menghentikan pembacaan Config-as-Code (`railway.json`/`railway.toml`) pada **1 Desember 2026**; service baru tidak dapat memakai format lama. File `railway.json` di repo ini dipertahankan sementara untuk kompatibilitas service lama. Railway Infrastructure as Code menggunakan `.railway/railway.ts`; karena repo ini memiliki tiga service dengan pengaturan berbeda, ikuti [panduan migrasi aman](docs/RAILWAY-IAC-MIGRATION.md) dan tinjau rencana sebelum menerapkan perubahan.
+> Railway Config-as-Code (`railway.json`/`railway.toml`) sudah dideprekasi. Service yang sudah menggunakannya tetap didukung sampai **31 Desember 2026**; mulai **1 Januari 2027**, Railway berhenti membacanya. Service baru tidak dapat memakai format lama. Repo ini mempertahankan `railway.json` sementara untuk kompatibilitas service lama. Untuk migrasi, gunakan Infrastructure as Code `.railway/railway.ts` dan ikuti [panduan migrasi aman](docs/RAILWAY-IAC-MIGRATION.md).
 
 
 ## Tutorial Ubuntu Railway: dari awal sampai bot membalas
@@ -388,7 +388,7 @@ Pola memakai sintaks gitignore-style Railway. `railway.json` masih dicantumkan d
 - Simpan password, API key, token bot, dan `SECRET` di Railway Variables, bukan di kode, README, screenshot, atau log publik.
 - `SECRET` menandatangani sesi. Gunakan nilai acak yang kuat dan stabil antar-redeploy; rotasi jika bocor.
 - Pastikan Volume `/opt/data` terpasang, batasi siapa yang dapat membaca/mengubah Variables, dan backup data penting.
-- Dashboard/Variables dan Ubuntu saat ini sama-sama dipatok ke Hermes Agent `v0.23.1`. Saat memperbarui, ubah tag pada `Dockerfile` dan `ARG HERMES_VERSION` di `ubuntu/Dockerfile` ke rilis yang sama, lalu periksa CI sebelum deploy.
+- Dashboard/Variables dan Ubuntu saat ini sama-sama dipatok ke Hermes Agent `v0.23.6`. Saat memperbarui, ubah tag pada `Dockerfile` dan `ARG HERMES_VERSION` di `ubuntu/Dockerfile` ke rilis yang sama, lalu periksa CI sebelum deploy.
 - Pantau biaya API model dan izin bot.
 
 ## Troubleshooting

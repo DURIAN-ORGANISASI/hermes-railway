@@ -1,14 +1,15 @@
 FROM rust:1-bookworm AS rust-builder
 WORKDIR /build
 COPY rust/Cargo.toml ./Cargo.toml
+COPY rust/Cargo.lock ./Cargo.lock
 COPY rust/src ./src
-RUN cargo build --release
+RUN cargo build --locked --release
 
 FROM ubuntu:26.04
 ARG DEBIAN_FRONTEND=noninteractive
 ARG TTYD_VERSION=1.7.7
 # Keep in sync with the upstream image tag in the root Dockerfile.
-ARG HERMES_VERSION=0.23.1
+ARG HERMES_VERSION=0.23.6
 ARG TARGETARCH
 
 # Keep Hermes package-manager runtimes outside HERMES_HOME. Railway's /opt/data
@@ -24,7 +25,7 @@ ENV TZ=Asia/Jakarta \
 RUN apt-get -o Acquire::Retries=5 update && apt-get install -y --no-install-recommends \
     bash ca-certificates curl coreutils procps sed git \
     python3 python3-venv python3-pip \
-    build-essential pkg-config libffi-dev libssl-dev xz-utils util-linux \
+    build-essential pkg-config libffi-dev libssl-dev xz-utils util-linux tini \
     libx11-6 libxext6 libxrender1 libxi6 libxtst6 libxkbcommon0 \
     && (apt-get install -y --no-install-recommends fastfetch || true) \
     && rm -rf /var/lib/apt/lists/*
@@ -88,4 +89,4 @@ RUN chmod 0755 /usr/local/bin/entrypoint.sh /usr/local/bin/start-hermes /etc/pro
     && chmod 0755 /opt/data /usr/local/share/hermes-tools
 
 EXPOSE 8080
-ENTRYPOINT ["/usr/local/bin/hermes-railway", "ubuntu"]
+ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/usr/local/bin/hermes-railway", "ubuntu"]

@@ -2,10 +2,11 @@
 FROM rust:1-bookworm AS rust-builder
 WORKDIR /build
 COPY rust/Cargo.toml ./Cargo.toml
+COPY rust/Cargo.lock ./Cargo.lock
 COPY rust/src ./src
-RUN cargo build --release
+RUN cargo build --locked --release
 
-FROM nousresearch/hermes-agent:v0.23.1
+FROM nousresearch/hermes-agent:v0.23.6
 
 USER root
 COPY --from=rust-builder /build/target/release/hermes-railway /usr/local/bin/hermes-railway

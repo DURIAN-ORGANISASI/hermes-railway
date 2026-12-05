@@ -2,7 +2,7 @@ name: Repository validation
 
 on:
   push:
-    branches: [main, "feature/**", "rust-migration"]
+    branches: [main, "feature/**", "maintenance/**"]
     paths:
       - "README*.md"
       - "Dockerfile"
@@ -17,7 +17,6 @@ on:
       - "scripts/**"
       - "rust/**"
       - "*.sh"
-      - ".gitignore"
       - ".github/workflows/validate.yml"
   pull_request:
     paths:
@@ -34,7 +33,6 @@ on:
       - "scripts/**"
       - "rust/**"
       - "*.sh"
-      - ".gitignore"
       - ".github/workflows/validate.yml"
   workflow_dispatch:
 
@@ -43,16 +41,31 @@ permissions:
 
 jobs:
   validate:
-    name: Validate deployment template and build images
+    name: Validate Rust launcher, docs, and container images
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - name: Test and build Rust launcher
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Test Rust launcher
         working-directory: rust
-        run: |
-          cargo test
-          cargo build --release
+        run: cargo test --locked
+      - name: Build release launcher
+        working-directory: rust
+        run: cargo build --release --locked
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Validate repository invariants
+        run: python scripts/validate_repo.py
+      - name: Check documentation links and SVGs
+        run: python scripts/check_docs.py
+      - name: Smoke-test Rust deployment modes
+        run: python scripts/test_deploy_modes.py
       - name: Validate Railway JSON
         run: python -m json.tool railway.json > /dev/null
       - name: Check compatibility shell shims
@@ -63,6 +76,8 @@ jobs:
           sh -n variables/generate-config.sh
           sh -n ubuntu/entrypoint.sh
           sh -n ubuntu/start-hermes
+          sh -n ubuntu/hermes-troubleshoot
+          sh -n ubuntu/system-banner.sh
       - name: Build Dashboard and Variables image
         run: docker build --pull --file Dockerfile --tag hermes-railway-root:ci .
       - name: Build Ubuntu Terminal image

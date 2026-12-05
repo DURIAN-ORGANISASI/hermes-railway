@@ -13,16 +13,20 @@ Thanks for improving Hermes Agent Railway. Keep changes focused, explain their p
 
 ## Local checks
 
+    cd rust && cargo test --locked && cargo build --release --locked
+    cd ..
     python scripts/validate_repo.py
     python scripts/check_docs.py
+    python scripts/test_deploy_modes.py
     python -m json.tool railway.json
     sh -n railway-entrypoint.sh
     sh -n dashboard-entrypoint.sh
     sh -n variables/railway-entrypoint.sh
     sh -n variables/generate-config.sh
-    bash -n ubuntu/entrypoint.sh
-    bash -n ubuntu/start-hermes
-    bash -n ubuntu/system-banner.sh
+    sh -n ubuntu/entrypoint.sh
+    sh -n ubuntu/start-hermes
+    sh -n ubuntu/hermes-troubleshoot
+    sh -n ubuntu/system-banner.sh
 
 ## Pull request checklist
 
@@ -37,6 +41,8 @@ Thanks for improving Hermes Agent Railway. Keep changes focused, explain their p
 - [ ] Railway IaC migration instructions preserve all three existing services.
 - [ ] Ubuntu Dockerfile path variable, terminal authentication, and optional volume paths are validated.
 - [ ] Ubuntu auto-start and `start-hermes` share a Gateway lock; manual startup guidance is consistent.
+- [ ] Rust supervisor stays alive for the lifetime of ttyd, handles shutdown, and redacts terminal credentials from logs.
+- [ ] Rust directory relocation preserves symlinks and never silently discards user files.
 - [ ] Railway Watch Paths distinguish Dashboard, Variables, and Ubuntu build inputs.
 - [ ] Separate-volume guidance is consistent across all three modes.
 

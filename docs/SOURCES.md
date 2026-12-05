@@ -5,7 +5,7 @@ This repository wraps the upstream Hermes Agent container for Dashboard/Variable
 ## Hermes Agent upstream
 
 - [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) — upstream source, releases, image details, and current license.
-- [Hermes Agent v0.23.1 release](https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.1) — the release currently pinned by both runtime modes.
+- [Hermes Agent v0.23.6 release](https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.6) — the release currently pinned by both runtime modes.
 - [Upstream MIT License](https://github.com/NousResearch/hermes-agent/blob/main/LICENSE) — the upstream repository currently includes an MIT License; its license file is authoritative for upstream code.
 - [Hermes Docker setup](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/docker.md) — image tags, startup, gateway mode, persistence, and Dashboard deployment.
 - [Hermes Web Dashboard guide](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/web-dashboard.md) — authentication providers and security recommendations, including basic-auth limitations on public networks.
@@ -26,7 +26,7 @@ Variables mode uses the following configurable starting presets, depending on th
 
 ## Project files and original artwork
 
-- `Dockerfile` pins `nousresearch/hermes-agent:v0.23.1` and adds this repository's startup wrappers.
+- `Dockerfile` pins `nousresearch/hermes-agent:v0.23.6` and adds this repository's startup wrappers.
 - `railway-entrypoint.sh` selects Dashboard or Variables mode.
 - `dashboard-entrypoint.sh` validates Dashboard variables and maps them to Hermes basic-auth variables.
 - `variables/railway-entrypoint.sh` generates provider/fallback configuration from Railway Variables.
@@ -37,7 +37,7 @@ Variables mode uses the following configurable starting presets, depending on th
 
 The root [`LICENSE`](../LICENSE) is this repository's MIT License. It applies to project-owned scripts, configuration examples, and documentation covered by that license. It does not relicense the upstream image or included software, grant trademark rights, or override Railway, Telegram, Discord, provider, or other service terms.
 
-The upstream Hermes Agent repository currently includes its own MIT License. Verify the upstream license and image version independently. The root image and Ubuntu installer are pinned to the same release tag (`v0.23.1`) so rebuilding this repository does not silently move to a different upstream commit.
+The upstream Hermes Agent repository currently includes its own MIT License. Verify the upstream license and image version independently. The root image and Ubuntu installer are pinned to the same release tag (`v0.23.6`) so rebuilding this repository does not silently move to a different upstream commit.
 
 Nous Research, Hermes Agent, Railway, Docker, Telegram, Discord, Groq, Mistral, NVIDIA, Google, and related marks belong to their respective owners. This is an independent deployment wrapper and is not affiliated with or endorsed by those organizations.
 
