@@ -45,7 +45,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
       - name: Test Rust launcher
@@ -55,7 +57,7 @@ jobs:
         working-directory: rust
         run: cargo build --release --locked
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Validate repository invariants
