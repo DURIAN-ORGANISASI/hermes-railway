@@ -141,6 +141,9 @@ fn write_config(home: &PathBuf, content: &str) -> std::io::Result<()> {
 }
 
 fn generate_config() {
+    if !has_value(&value("GEMINI_API_KEY")) && has_value(&value("GOOGLE_API_KEY")) {
+        env::set_var("GEMINI_API_KEY", value("GOOGLE_API_KEY"));
+    }
     let home = PathBuf::from({
         let configured = value("HERMES_HOME");
         if configured.is_empty() { HOME.to_owned() } else { configured }
