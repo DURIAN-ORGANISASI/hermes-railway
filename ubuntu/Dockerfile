@@ -9,7 +9,7 @@ FROM ubuntu:26.04
 ARG DEBIAN_FRONTEND=noninteractive
 ARG TTYD_VERSION=1.7.7
 # Keep in sync with the upstream image tag in the root Dockerfile.
-ARG HERMES_VERSION=0.23.4
+ARG HERMES_VERSION=0.23.6
 ARG TARGETARCH
 
 # Keep Hermes package-manager runtimes outside HERMES_HOME. Railway's /opt/data

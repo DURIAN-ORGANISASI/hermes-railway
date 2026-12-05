@@ -1,6 +1,6 @@
 # Panduan Deploy Hermes Railway — dari awal sampai berhasil
 
-Panduan ringkas untuk mencoba ketiga mode dari repository ini: **Dashboard**, **Railway Variables**, dan **Ubuntu Terminal**. Semua mode saat ini memakai Hermes Agent `v0.23.4`; pembaruan versi dilakukan bersamaan pada kedua Dockerfile. Lihat juga [panduan migrasi Railway IaC](RAILWAY-IAC-MIGRATION.md) sebelum 1 Januari 2027.
+Panduan ringkas untuk mencoba ketiga mode dari repository ini: **Dashboard**, **Railway Variables**, dan **Ubuntu Terminal**. Semua mode saat ini memakai Hermes Agent `v0.23.6`; pembaruan versi dilakukan bersamaan pada kedua Dockerfile. Lihat juga [panduan migrasi Railway IaC](RAILWAY-IAC-MIGRATION.md) sebelum 1 Januari 2027.
 
 **Arti tanda:** 🔴 wajib · 🟡 perhatian · 📋 siap salin · ✅ hasil yang benar · 🧰 perbaikan.
 

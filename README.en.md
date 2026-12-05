@@ -251,7 +251,7 @@ Railway uses gitignore-style patterns. `railway.json` remains included for all t
 - Keep passwords, API keys, bot tokens, and `SECRET` in Railway Variables—not in code, README files, screenshots, or public logs.
 - `SECRET` signs sessions. Use a strong random value and keep it stable across redeploys; rotate it if compromised.
 - Ensure the `/opt/data` Volume is mounted, restrict access to Variables, and back up important data.
-- Dashboard/Variables and Ubuntu are both pinned to Hermes Agent `v0.23.4`. For an upgrade, change the root Dockerfile tag and `ARG HERMES_VERSION` in `ubuntu/Dockerfile` to the same release, then pass CI before deploying.
+- Dashboard/Variables and Ubuntu are both pinned to Hermes Agent `v0.23.6`. For an upgrade, change the root Dockerfile tag and `ARG HERMES_VERSION` in `ubuntu/Dockerfile` to the same release, then pass CI before deploying.
 - Monitor provider API costs and bot permissions.
 
 ## Troubleshooting

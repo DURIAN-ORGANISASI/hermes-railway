@@ -5,7 +5,7 @@ import json, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ERRORS = []
-VERSION = "0.23.4"
+VERSION = "0.23.6"
 REQUIRED = [
     ".gitignore","CONTRIBUTING.md","Dockerfile","LICENSE","README.md","README.en.md","SECURITY.md","railway.json",
     ".github/workflows/validate.yml","docs/RAILWAY-IAC-MIGRATION.md","docs/RUST-MIGRATION.md","docs/SOURCES.md",
@@ -83,7 +83,7 @@ if "ketiga service" not in iac.lower(): ERRORS.append("IaC guide must preserve a
 for path in ("README.md","README.en.md","docs/PANDUAN-DEPLOY-RAILWAY.md","docs/SOURCES.md","ubuntu/README.md"):
     content=read(path)
     if "0.23.1" in content: ERRORS.append(f"{path} still references old Hermes pin")
-    if "0.23.4" not in content: ERRORS.append(f"{path} must document Hermes {VERSION}")
+    if "0.23.6" not in content: ERRORS.append(f"{path} must document Hermes {VERSION}")
 
 for token in ("NousResearch/hermes-agent","MIT License","Railway","Telegram Bot API","Discord Developer Documentation","License scope and trademarks","brand.svg"):
     if token not in read("docs/SOURCES.md"): ERRORS.append(f"Missing source/attribution topic: {token}")
