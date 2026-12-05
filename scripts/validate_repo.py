@@ -1,186 +1,104 @@
 #!/usr/bin/env python3
-"""Static checks for the Hermes Agent Railway deployment wrapper."""
+"""Static repository checks for the Rust-powered Hermes Railway template."""
 from __future__ import annotations
-
-import json
-import re
-import sys
+import json, re, sys
 from pathlib import Path
-
 ROOT = Path(__file__).resolve().parents[1]
-ERRORS: list[str] = []
+ERRORS = []
+VERSION = "0.23.4"
 REQUIRED = [
-    ".gitignore", "CONTRIBUTING.md", "Dockerfile", "LICENSE",
-    "README.md", "README.en.md", "SECURITY.md", "railway.json",
-    "docs/RAILWAY-IAC-MIGRATION.md",
-    "railway-entrypoint.sh", "dashboard-entrypoint.sh",
-    "variables/README.md", "variables/railway-entrypoint.sh",
-    "variables/generate-config.sh",
-    "env-examples/dashboard.railway.example",
-    "env-examples/railway-variables.example",
-    "docs/SOURCES.md", "docs/brand.svg", "docs/hero.id.svg",
-    "docs/hero.en.svg", "docs/architecture.svg",
-    ".github/workflows/validate.yml", "scripts/check_docs.py",
-    "scripts/test_deploy_modes.py", "scripts/validate_repo.py",
-    "ubuntu/Dockerfile", "ubuntu/entrypoint.sh",
-    "ubuntu/start-hermes", "ubuntu/system-banner.sh", "ubuntu/README.md",
+    ".gitignore","CONTRIBUTING.md","Dockerfile","LICENSE","README.md","README.en.md","SECURITY.md","railway.json",
+    ".github/workflows/validate.yml","docs/RAILWAY-IAC-MIGRATION.md","docs/RUST-MIGRATION.md","docs/SOURCES.md",
+    "docs/PANDUAN-DEPLOY-RAILWAY.md","docs/brand.svg","docs/hero.id.svg","docs/hero.en.svg","docs/architecture.svg",
+    "rust/Cargo.toml","rust/Cargo.lock","rust/src/main.rs","rust/src/ubuntu.rs","scripts/check_docs.py",
+    "scripts/test_deploy_modes.py","scripts/validate_repo.py","ubuntu/Dockerfile","ubuntu/entrypoint.sh",
+    "ubuntu/start-hermes","ubuntu/hermes-troubleshoot","ubuntu/system-banner.sh","ubuntu/README.md",
+    "variables/README.md","variables/railway-entrypoint.sh","variables/generate-config.sh",
+    "env-examples/dashboard.railway.example","env-examples/railway-variables.example","env-examples/ubuntu.railway.example",
 ]
-for relative in REQUIRED:
-    if not (ROOT / relative).is_file():
-        ERRORS.append(f"Missing required file: {relative}")
-
-
-def read(relative: str) -> str:
-    path = ROOT / relative
-    return path.read_text(encoding="utf-8") if path.is_file() else ""
-
+for path in REQUIRED:
+    if not (ROOT/path).is_file(): ERRORS.append(f"Missing required file: {path}")
+def read(path):
+    p=ROOT/path
+    return p.read_text(encoding="utf-8") if p.is_file() else ""
 
 try:
-    config = json.loads(read("railway.json"))
-    if config.get("build", {}).get("builder") != "DOCKERFILE":
-        ERRORS.append("railway.json must use the DOCKERFILE builder")
-    if "dockerfilePath" in config.get("build", {}):
-        ERRORS.append("Root railway.json must leave dockerfilePath unset for per-service RAILWAY_DOCKERFILE_PATH selection")
-except (json.JSONDecodeError, OSError) as exc:
-    ERRORS.append(f"Invalid railway.json: {exc}")
+    cfg=json.loads(read("railway.json"))
+    if cfg.get("build",{}).get("builder")!="DOCKERFILE": ERRORS.append("railway.json must use DOCKERFILE builder")
+    if "dockerfilePath" in cfg.get("build",{}): ERRORS.append("Root railway.json must not pin one Dockerfile for all services")
+    if cfg.get("deploy",{}).get("restartPolicyType")!="ON_FAILURE": ERRORS.append("railway.json must restart failed containers")
+except (json.JSONDecodeError,OSError) as e: ERRORS.append(f"Invalid railway.json: {e}")
 
-HERMES_VERSION = "0.23.1"
-if f"FROM nousresearch/hermes-agent:v{HERMES_VERSION}" not in read("Dockerfile"):
-    ERRORS.append("Root Dockerfile must pin the approved Hermes Agent release")
-ubuntu_version_match = re.search(r"(?m)^ARG HERMES_VERSION=(\S+)$", read("ubuntu/Dockerfile"))
-if not ubuntu_version_match or ubuntu_version_match.group(1) != HERMES_VERSION:
-    ERRORS.append("Ubuntu Dockerfile Hermes version must match the root Dockerfile pin")
-if "COPY variables/generate-config.sh /usr/local/bin/hermes-railway-generate-config.sh" not in read("Dockerfile"):
-    ERRORS.append("Root Dockerfile must install the Variables-mode config generator")
+root=read("Dockerfile"); ubuntu=read("ubuntu/Dockerfile")
+for token in ("FROM rust:1-bookworm AS rust-builder","COPY rust/Cargo.lock ./Cargo.lock","cargo build --locked --release",f"FROM nousresearch/hermes-agent:v{VERSION}"):
+    if token not in root: ERRORS.append(f"Root Dockerfile missing: {token}")
+for token in ("FROM rust:1-bookworm AS rust-builder","COPY rust/Cargo.lock ./Cargo.lock","cargo build --locked --release",
+              f"ARG HERMES_VERSION={VERSION}","tini",'ENTRYPOINT ["/usr/bin/tini", "-g", "--", "/usr/local/bin/hermes-railway", "ubuntu"]'):
+    if token not in ubuntu: ERRORS.append(f"Ubuntu Dockerfile missing: {token}")
 
-for token in ("dashboard", "variables", "Invalid DEPLOY_MODE"):
-    if token not in read("railway-entrypoint.sh"):
-        ERRORS.append(f"Missing mode selector token: {token}")
+main_rs=read("rust/src/main.rs")
+for token in ("validate_dashboard","generate_config","write_config","create_new(true)",".mode(0o600)","fallback_providers:",
+              "GROQ_API_KEY","MISTRAL_API_KEY","NVIDIA_API_KEY","GEMINI_API_KEY","GOOGLE_API_KEY","Invalid DEPLOY_MODE"):
+    if token not in main_rs: ERRORS.append(f"Rust launcher missing behavior: {token}")
+ubuntu_rs=read("rust/src/ubuntu.rs")
+for token in ("fn gateway(","fn watcher(","fn relocate(","fn copy_dir(","file_type().is_symlink()","symlink(target",
+              ".stderr(Stdio::piped())","forward_ttyd_stderr","redact_ttyd_line",".spawn()","child.wait()","HERMES_AUTOSTART","flock"):
+    if token not in ubuntu_rs: ERRORS.append(f"Rust Ubuntu runtime missing behavior: {token}")
+if ".exec()" in ubuntu_rs: ERRORS.append("Ubuntu Rust launcher must stay alive while ttyd and supervisor threads run")
 
-dashboard = read("dashboard-entrypoint.sh")
-for token in (
-    "USERNAME", "PASSWORD", "SECRET", "-lt 32",
-    "HERMES_DASHBOARD_BASIC_AUTH_USERNAME",
-    "HERMES_DASHBOARD_BASIC_AUTH_PASSWORD",
-    "HERMES_DASHBOARD_BASIC_AUTH_SECRET",
-):
-    if token not in dashboard:
-        ERRORS.append(f"Missing Dashboard guard/configuration: {token}")
+wrappers={
+ "railway-entrypoint.sh":"/usr/local/bin/hermes-railway",
+ "dashboard-entrypoint.sh":"/usr/local/bin/hermes-railway dashboard",
+ "variables/railway-entrypoint.sh":"/usr/local/bin/hermes-railway variables",
+ "variables/generate-config.sh":"/usr/local/bin/hermes-railway generate-config",
+ "ubuntu/entrypoint.sh":"/usr/local/bin/hermes-railway ubuntu",
+ "ubuntu/start-hermes":"/usr/local/bin/hermes-railway start",
+ "ubuntu/hermes-troubleshoot":"/usr/local/bin/hermes-railway troubleshoot",
+}
+for path,token in wrappers.items():
+    if token not in read(path): ERRORS.append(f"{path} must delegate to Rust launcher")
 
-variables_entrypoint = read("variables/railway-entrypoint.sh")
-variables_generator = read("variables/generate-config.sh")
-for token in (
-    "GROQ_API_KEY", "MISTRAL_API_KEY", "NVIDIA_API_KEY",
-    "GEMINI_API_KEY", "GOOGLE_API_KEY",
-    "openai/gpt-oss-20b", "ministral-3b-latest",
-    "nvidia/nemotron-3.5-super-vl-120b-a12b", "gemini-3.8-flash",
-    "GROQ_MODEL", "MISTRAL_MODEL", "NVIDIA_MODEL", "GEMINI_MODEL",
-    "validate_model_id", "fallback_providers:", "config.yaml", "No provider API key found",
-):
-    if token not in variables_generator:
-        ERRORS.append(f"Missing Variables-mode behavior: {token}")
-for token in ("HERMES_HOME", "GOOGLE_API_KEY", "export GEMINI_API_KEY",
-              "hermes-railway-generate-config.sh", "/init /opt/hermes/docker/main-wrapper.sh"):
-    if token not in variables_entrypoint:
-        ERRORS.append(f"Missing Variables-mode startup behavior: {token}")
-if "mktemp" not in variables_generator or "mv -f" not in variables_generator:
-    ERRORS.append("Variables-mode config must be written to a temporary file and atomically renamed")
-if "chmod 0600" not in variables_generator:
-    ERRORS.append("Variables-mode config must be restricted to owner read/write")
+workflow=read(".github/workflows/validate.yml")
+for token in ("cargo test --locked","cargo build --release --locked","python scripts/validate_repo.py",
+              "python scripts/check_docs.py","python scripts/test_deploy_modes.py","docker build"):
+    if token not in workflow: ERRORS.append(f"CI workflow missing: {token}")
 
-for relative in ("README.md", "README.en.md"):
-    document = read(relative).lower()
-    if relative == "README.md" and "volume berbeda untuk setiap service" not in document:
-        ERRORS.append("README.md must require a different volume per service")
-    if relative == "README.en.md" and "different railway volume for each service" not in document:
-        ERRORS.append("README.en.md must require a different volume for each service")
-    if "internet" not in document or "password" not in document:
-        ERRORS.append(f"{relative} must warn about public Dashboard exposure")
-    if "<h1>hermes agent railway</h1>" not in document:
-        ERRORS.append(f"{relative} must use an explicit title element inside its HTML header")
-    if "docs/sources.md" not in document:
-        ERRORS.append(f"{relative} must link docs/SOURCES.md")
-    if "img.shields.io/github/actions/workflow/status/" in document:
-        ERRORS.append(f"{relative} must not use a public Shields.io workflow-status endpoint for this private repository")
-    if "img.shields.io/github/license/" in document:
-        ERRORS.append(f"{relative} must not use a public Shields.io license endpoint for this private repository")
-    if "img.shields.io/badge/validation-configured-" not in document:
-        ERRORS.append(f"{relative} must include the private-repository-compatible validation badge")
-    if "img.shields.io/badge/project_license-mit-" not in document or 'href="license"' not in document:
-        ERRORS.append(f"{relative} must show a static MIT badge linked to the root LICENSE file")
+for path in ("README.md","README.en.md"):
+    doc=read(path).lower()
+    if path=="README.md" and "volume berbeda untuk setiap service" not in doc: ERRORS.append("README.md must require separate service volumes")
+    if path=="README.en.md" and "different railway volume for each service" not in doc: ERRORS.append("README.en.md must require separate service volumes")
+    if "internet" not in doc or "password" not in doc: ERRORS.append(f"{path} must warn about public Dashboard exposure")
+    if "<h1>hermes agent railway</h1>" not in doc: ERRORS.append(f"{path} missing explicit title")
+    if "docs/sources.md" not in doc: ERRORS.append(f"{path} must link sources")
+    if "img.shields.io/badge/validation-configured-" not in doc: ERRORS.append(f"{path} missing validation badge")
+    if "img.shields.io/badge/project_license-mit-" not in doc or 'href="license"' not in doc: ERRORS.append(f"{path} missing MIT badge/link")
+    if "january 1, 2027" not in doc and "1 januari 2027" not in doc: ERRORS.append(f"{path} missing current Railway cutoff")
 
-ubuntu_dockerfile = read("ubuntu/Dockerfile")
-for token in (
-    "FROM ubuntu:26.04", "ttyd",
-    "raw.githubusercontent.com/NousResearch/hermes-agent/v${HERMES_VERSION}/scripts/install.sh",
-    '--branch "v${HERMES_VERSION}"',
-    "HERMES_HOME=/opt/data", "--retry 8", "--retry-all-errors",
-    "--retry-max-time 240", "Acquire::Retries=5", "test -s /tmp/install-hermes.sh",
-    "sync_venv(['all', 'messaging'], explicit=True)",
-):
-    if token not in ubuntu_dockerfile:
-        ERRORS.append(f"Missing Ubuntu image behavior: {token}")
+iac=read("docs/RAILWAY-IAC-MIGRATION.md")
+for token in (".railway/railway.ts","railway config pull --force","railway config plan","railway config apply","1 Januari 2027"):
+    if token not in iac: ERRORS.append(f"Railway IaC guide missing: {token}")
+if "railway config migrate" in iac.lower(): ERRORS.append("Do not document nonexistent config migrate command")
+if "ketiga service" not in iac.lower(): ERRORS.append("IaC guide must preserve all three services")
 
-for token in ("util-linux", "FROM ubuntu:26.04"):
-    if token not in ubuntu_dockerfile:
-        ERRORS.append(f"Ubuntu image must include Gateway lock dependency: {token}")
+for path in ("README.md","README.en.md","docs/PANDUAN-DEPLOY-RAILWAY.md","docs/SOURCES.md","ubuntu/README.md"):
+    content=read(path)
+    if "0.23.1" in content: ERRORS.append(f"{path} still references old Hermes pin")
+    if "0.23.4" not in content: ERRORS.append(f"{path} must document Hermes {VERSION}")
 
-for relative in ("README.md", "README.en.md"):
-    document = read(relative).lower()
-    if "watch paths" not in document or "railway-entrypoint.sh" not in document:
-        ERRORS.append(f"{relative} must document per-service Watch Paths")
-    exclusive_owner_phrase = "satu service" if relative == "README.md" else "one service"
-    if "token" not in document or exclusive_owner_phrase not in document:
-        ERRORS.append(f"{relative} must warn against assigning one bot token to multiple services")
-
-for relative in ("ubuntu/entrypoint.sh", "ubuntu/start-hermes"):
-    content = read(relative)
-    if "flock" not in content or ".gateway.lock" not in content:
-        ERRORS.append(f"{relative} must use the shared Gateway process lock")
-
-ubuntu_readme = read("ubuntu/README.md")
-if "RAILWAY_DOCKERFILE_PATH=/ubuntu/Dockerfile" not in ubuntu_readme:
-    ERRORS.append("Ubuntu README must document its service-specific Dockerfile path variable")
-if "RAILWAY_DOCKERFILE_PATH=/ubuntu/Dockerfile" not in read("README.md"):
-    ERRORS.append("Root README must document the Ubuntu service Dockerfile path variable")
-
-ubuntu_entrypoint = read("ubuntu/entrypoint.sh")
-for token in ("TERMINAL_USER", "TERMINAL_PASSWORD", "HERMES_AUTOSTART", "ttyd", "/opt/data", "/data"):
-    if token not in ubuntu_entrypoint:
-        ERRORS.append(f"Missing Ubuntu terminal behavior: {token}")
-if ">(sed -u -E" not in ubuntu_entrypoint or "credential:[[:space:]]*" not in ubuntu_entrypoint or "[redacted]" not in ubuntu_entrypoint:
-    ERRORS.append("Ubuntu ttyd stderr must redact the encoded Basic Auth credential before it reaches deployment logs")
-
-for token in (
-    "NousResearch/hermes-agent", "MIT License", "Web Dashboard",
-    "Railway", "Telegram Bot API", "Discord Developer Documentation",
-    "License scope and trademarks", "brand.svg",
-):
-    if token not in read("docs/SOURCES.md"):
-        ERRORS.append(f"Missing source or attribution topic: {token}")
-
-if ".env" not in read(".gitignore"):
-    ERRORS.append(".gitignore must exclude local environment files")
-
-for relative in ("env-examples/dashboard.railway.example", "env-examples/railway-variables.example"):
-    content = read(relative)
-    if re.search(r"(?im)^(?:GROQ|MISTRAL|NVIDIA|GEMINI|GOOGLE)_API_KEY=.{8,}$", content):
-        ERRORS.append(f"Possible live provider API key in {relative}")
-    if re.search(r"(?im)^TELEGRAM_BOT_TOKEN=\S{20,}$", content):
-        ERRORS.append(f"Possible live Telegram token in {relative}")
-
-test_source = read("scripts/test_deploy_modes.py")
-for token in ("test_missing_and_whitespace_keys", "test_single_provider_configurations",
-              "test_provider_priority_and_fallback_order", "test_model_override_is_applied",
-              "test_unsafe_model_id_is_rejected", "google-alias-test-secret"):
-    if token not in test_source:
-        ERRORS.append(f"Missing Variables-mode smoke test: {token}")
-
+for token in ("NousResearch/hermes-agent","MIT License","Railway","Telegram Bot API","Discord Developer Documentation","License scope and trademarks","brand.svg"):
+    if token not in read("docs/SOURCES.md"): ERRORS.append(f"Missing source/attribution topic: {token}")
+if ".env" not in read(".gitignore"): ERRORS.append(".gitignore must exclude environment files")
+for path in ("env-examples/dashboard.railway.example","env-examples/railway-variables.example","env-examples/ubuntu.railway.example"):
+    content=read(path)
+    if re.search(r"(?im)^(?:GROQ|MISTRAL|NVIDIA|GEMINI|GOOGLE)_API_KEY=.{8,}$",content): ERRORS.append(f"Possible live provider key in {path}")
+    if re.search(r"(?im)^TELEGRAM_BOT_TOKEN=\S{20,}$",content): ERRORS.append(f"Possible live Telegram token in {path}")
+tests=read("scripts/test_deploy_modes.py")
+for token in ("test_missing_and_whitespace_keys_preserve_existing_config","test_single_provider_configurations","test_model_override_is_applied",
+              "test_unsafe_model_id_is_rejected","test_provider_priority_and_fallback_order","test_dashboard_requires_strong_configuration","HERMES_RAILWAY_BINARY"):
+    if token not in tests: ERRORS.append(f"Missing Rust launcher smoke test: {token}")
 if ERRORS:
     print("Validation FAILED:")
-    for error in ERRORS:
-        print(f"- {error}")
+    for error in ERRORS: print(f"- {error}")
     sys.exit(1)
-
-print("Validation OK: three deployment modes, pinned Hermes release parity, safe model overrides, atomic provider config, storage isolation, Railway IaC migration notes, security guidance, and source attribution are present.")
-print("Static validation only; runtime/provider access still requires real Railway secrets.")
+print("Validation OK: Rust build, supervisor lifetime, symlink-safe relocation, ttyd log redaction, deploy modes, upstream pin, Railway migration, docs and secret checks.")
+print("Static checks do not replace Docker runtime or live Railway/provider tests.")

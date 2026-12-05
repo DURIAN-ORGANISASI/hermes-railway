@@ -38,7 +38,7 @@ Do not post exploit details, credentials, or private logs in public issues. Use 
 
 ## Railway IaC migration
 
-- Migrate the legacy `railway.json` configuration before Railway's December 1, 2026 cutoff.
+- Migrate the legacy `railway.json` configuration before Railway's January 1, 2027 cutoff.
 - Pull and review the actual linked project's three service configurations before generating IaC. Preserve per-service Dockerfile paths, Watch Paths, restart policy, volumes, networking, and environment-specific settings.
 - Never commit exported secrets, tokens, or environment files. Keep credentials in Railway Variables and inspect any generated IaC diff before applying it.
 - Do not delete `railway.json` until the IaC plan has been reviewed, applied, and verified against all three services.

@@ -183,7 +183,7 @@ After config exists, restart the service in Railway. With `HERMES_AUTOSTART=true
 - **Important security note:** the shell runs as root inside the container. Railway logs may display ttyd credentials in Base64 form (Base64 is not encryption); if credentials ever appeared in logs, immediately rotate `TERMINAL_PASSWORD` in Railway Variables and redeploy. Do not commit secrets to GitHub.
 
 > [!NOTE]
-> Railway will stop reading Config-as-Code (`railway.json`/`railway.toml`) on **December 1, 2026**; new services cannot use the legacy format. This repository retains `railway.json` temporarily for existing-service compatibility. Railway Infrastructure as Code uses `.railway/railway.ts`. Because this repository has three services with different settings, follow the [safe migration guide](docs/RAILWAY-IAC-MIGRATION.md) and review the plan before applying changes.
+> Railway Config-as-Code (`railway.json`/`railway.toml`) is deprecated. Existing services that already use it remain supported through **December 31, 2026**; Railway stops reading it on **January 1, 2027**. New services cannot opt in. This repository temporarily retains `railway.json` for compatibility with existing services. Use Railway Infrastructure as Code `.railway/railway.ts` for migration and follow the [safe migration guide](docs/RAILWAY-IAC-MIGRATION.md).
 
 ## Deploy to Railway
 
@@ -251,7 +251,7 @@ Railway uses gitignore-style patterns. `railway.json` remains included for all t
 - Keep passwords, API keys, bot tokens, and `SECRET` in Railway Variables—not in code, README files, screenshots, or public logs.
 - `SECRET` signs sessions. Use a strong random value and keep it stable across redeploys; rotate it if compromised.
 - Ensure the `/opt/data` Volume is mounted, restrict access to Variables, and back up important data.
-- Dashboard/Variables and Ubuntu are both pinned to Hermes Agent `v0.23.1`. For an upgrade, change the root Dockerfile tag and `ARG HERMES_VERSION` in `ubuntu/Dockerfile` to the same release, then pass CI before deploying.
+- Dashboard/Variables and Ubuntu are both pinned to Hermes Agent `v0.23.4`. For an upgrade, change the root Dockerfile tag and `ARG HERMES_VERSION` in `ubuntu/Dockerfile` to the same release, then pass CI before deploying.
 - Monitor provider API costs and bot permissions.
 
 ## Troubleshooting

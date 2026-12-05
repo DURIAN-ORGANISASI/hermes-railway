@@ -1,37 +1,41 @@
-# Rust migration
+# Rust runtime migration
 
-The `rust-migration` branch moves repository-owned deployment orchestration into a Rust executable. Both Railway images compile the same Rust crate; the Ubuntu image uses the Rust runtime for storage preparation, Gateway supervision, terminal startup, and utility commands.
+The default branch now uses one Rust launcher binary for repository-owned Railway orchestration. Both Docker images compile the same dependency-free Rust crate with a locked Cargo build.
 
 ## Implemented in Rust
 
-- Root service mode selection (Dashboard and Variables).
-- Dashboard credential validation and environment setup.
-- Provider configuration generation for Groq, Mistral, NVIDIA, and Gemini, including fallback priority and atomic private config writes.
-- Ubuntu Terminal credential validation.
+- Dashboard and Variables mode selection.
+- Dashboard credential validation and environment configuration.
+- Provider configuration generation for Groq, Mistral, NVIDIA, and Gemini, including fallback order and atomic private config writes.
+- Ubuntu terminal credential and port validation.
 - Persistent-volume preparation and relocation of rebuildable Hermes caches/tools.
-- Gateway auto-start supervision, lock handling, and configuration-change monitoring.
-- ttyd startup with terminal credentials passed as an argument.
-- Start, banner, and basic connectivity troubleshooting commands.
+- Symlink-preserving directory relocation, with errors surfaced instead of silently dropping links.
+- Gateway auto-start supervision and configuration-change monitoring.
+- Browser terminal process lifecycle management: the Rust parent remains alive while ttyd runs, so its Gateway supervisor and config watcher remain active.
+- ttyd stderr forwarding with Base64 credential and plain-password redaction.
+- Start, banner, and network troubleshooting commands.
 
 ## Compatibility boundary
 
-- Hermes Agent itself is still the upstream Python application installed from the official image/installer. This repository does not contain the agent's implementation, so replacing its internal Python runtime would require a separate upstream fork and a full reimplementation of its features.
-- Bash remains the interactive login shell presented inside ttyd. Small shell files are compatibility shims only; they delegate to the Rust binary.
-- The Python repository-check scripts remain in the source tree as legacy development utilities. The active CI workflow now prioritizes Rust tests/builds and Docker image builds.
+- Hermes Agent itself remains the official upstream application. Its agent, tools, memory, providers, and messaging implementation are upstream; this repository does not claim to have rewritten those internals in Rust.
+- Bash remains the interactive login shell presented inside ttyd. Small shell files are compatibility shims that delegate to the Rust binary.
+- Python remains in the repository for static checks and black-box smoke tests. It is development/test tooling, not the runtime orchestrator.
 
 ## Build and test
 
 From `rust/`:
 
 ```sh
-cargo test
-cargo build --release
+cargo test --locked
+cargo build --release --locked
 ```
 
-Both Dockerfiles compile the Rust executable in a multi-stage build. CI also builds the Dashboard/Variables image and the Ubuntu Terminal image.
+The CI workflow also runs repository validation, documentation checks, Rust launcher smoke tests, and builds both Docker images.
 
-No RAM reduction is claimed without measurements. The upstream Hermes Python runtime and its model/provider workloads remain present.
+No RAM or CPU reduction is claimed without measurements. The upstream Hermes runtime and model/provider workloads remain present. The Rust launcher primarily centralizes and supervises deployment-specific behavior.
 
 ## Rollout
 
-All changes are isolated on `rust-migration`; `main` is not modified. Deploy to a separate Railway service first and verify Dashboard login, provider selection/fallbacks, persistent data, Gateway restart behavior, and terminal access before switching production.
+Build and test both images before deploying. Use a separate Railway service or non-production environment first. Verify Dashboard login, Variables provider configuration, fallback behavior, persistent data, Gateway auto-start/restart, terminal authentication, and secret redaction in logs.
+
+A successful GitHub Actions build does not prove a live Railway deployment or provider credentials work.
