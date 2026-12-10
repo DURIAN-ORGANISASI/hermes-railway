@@ -6,7 +6,7 @@ COPY rust/Cargo.lock ./Cargo.lock
 COPY rust/src ./src
 RUN cargo build --locked --release
 
-FROM nousresearch/hermes-agent:v0.23.6
+FROM nousresearch/hermes-agent:v1.0.0
 
 USER root
 COPY --from=rust-builder /build/target/release/hermes-railway /usr/local/bin/hermes-railway

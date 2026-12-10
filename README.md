@@ -388,7 +388,7 @@ Pola memakai sintaks gitignore-style Railway. `railway.json` masih dicantumkan d
 - Simpan password, API key, token bot, dan `SECRET` di Railway Variables, bukan di kode, README, screenshot, atau log publik.
 - `SECRET` menandatangani sesi. Gunakan nilai acak yang kuat dan stabil antar-redeploy; rotasi jika bocor.
 - Pastikan Volume `/opt/data` terpasang, batasi siapa yang dapat membaca/mengubah Variables, dan backup data penting.
-- Dashboard/Variables dan Ubuntu saat ini sama-sama dipatok ke Hermes Agent `v0.23.6`. Saat memperbarui, ubah tag pada `Dockerfile` dan `ARG HERMES_VERSION` di `ubuntu/Dockerfile` ke rilis yang sama, lalu periksa CI sebelum deploy.
+- Dashboard/Variables dan Ubuntu saat ini sama-sama dipatok ke rilis stabil Hermes Agent `v1.0.0` (8 Desember 2026). Kedua image sengaja memakai versi yang sama agar perilaku CLI, Gateway, dan konfigurasi konsisten. Perubahan major ini membawa banyak perubahan internal dan migrasi plugin; lakukan backup Volume `/opt/data`, periksa Deploy Logs, lalu uji login terminal, `hermes doctor`, dan balasan bot setelah deploy. Jangan menghapus atau membuat ulang Volume saat upgrade.
 - Pantau biaya API model dan izin bot.
 
 ## Troubleshooting
