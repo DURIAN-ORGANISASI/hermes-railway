@@ -22,7 +22,7 @@ This repository wraps the upstream Hermes Agent container for Dashboard/Variable
 - [Discord Developer Documentation](https://discord.com/developers/docs/intro) — bot tokens, permissions, intents, and API.
 - [Groq supported models](https://console.groq.com/docs/models), [Mistral model selection](https://docs.mistral.ai/getting-started/models/compare), [NVIDIA Nemotron 3.5 Super VL](https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b), and [Google Gemini models](https://ai.google.dev/gemini-api/docs/models) — official model APIs and availability.
 
-Variables mode uses the following configurable starting presets, depending on the first configured provider key: `openai/gpt-oss-20b` (Groq), `ministral-3b-latest` (Mistral), `nvidia/nemotron-3.5-super-vl-120b-a12b` (NVIDIA), and `gemini-3.8-flash` (Gemini). Operators can override them with `GROQ_MODEL`, `MISTRAL_MODEL`, `NVIDIA_MODEL`, and `GEMINI_MODEL`. These are project defaults, not a guarantee of current availability, free usage, quota, or provider support; verify model IDs, prices, and terms with each provider before deployment.
+Variables mode uses the following configurable starting presets, depending on the first configured provider key: `openai/gpt-oss-20b` (Groq), `ministral-3b-latest` (Mistral), `nvidia/nemotron-3.5-super-vl-120b-a12b` (NVIDIA), and `gemini-4-hydrogen` (Gemini). Operators can override them with `GROQ_MODEL`, `MISTRAL_MODEL`, `NVIDIA_MODEL`, and `GEMINI_MODEL`. These are project defaults, not a guarantee of current availability, free usage, quota, or provider support; verify model IDs, prices, and terms with each provider before deployment.
 
 ## Project files and original artwork
 

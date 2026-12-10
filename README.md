@@ -123,7 +123,7 @@ Contoh minimal untuk NVIDIA saja:
 | 1 | `GROQ_API_KEY` | `openai/gpt-oss-20b` | `GROQ_MODEL` |
 | 2 | `MISTRAL_API_KEY` | `ministral-3b-latest` | `MISTRAL_MODEL` |
 | 3 | `NVIDIA_API_KEY` | `nvidia/nemotron-3.5-super-vl-120b-a12b` | `NVIDIA_MODEL` |
-| 4 | `GEMINI_API_KEY` / `GOOGLE_API_KEY` | `gemini-3.8-flash` | `GEMINI_MODEL` |
+| 4 | `GEMINI_API_KEY` / `GOOGLE_API_KEY` | `gemini-4-hydrogen` | `GEMINI_MODEL` |
 
 Model di atas adalah preset awal, bukan jaminan ketersediaan. ID model, akses akun, harga, dan kuota dapat berubah. Gunakan variabel override bila model default tidak tersedia; pilih ID yang didukung provider dan akunmu. Generator memvalidasi karakter ID model sebelum membuat YAML. Fallback hanya berlaku pada jenis error yang didukung Hermes/provider; tidak semua limit atau error autentikasi dialihkan otomatis.
 

@@ -95,7 +95,7 @@ fn providers() -> [Provider; 4] {
             name: "gemini",
             key: "GEMINI_API_KEY",
             model_key: "GEMINI_MODEL",
-            default_model: "gemini-3.8-flash",
+            default_model: "gemini-4-hydrogen",
         },
     ]
 }

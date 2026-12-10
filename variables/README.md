@@ -23,7 +23,7 @@ The first non-empty key becomes the startup provider; other active keys are conf
 | Groq | `openai/gpt-oss-20b` | `GROQ_MODEL` |
 | Mistral | `ministral-3b-latest` | `MISTRAL_MODEL` |
 | NVIDIA | `nvidia/nemotron-3.5-super-vl-120b-a12b` | `NVIDIA_MODEL` |
-| Gemini | `gemini-3.8-flash` | `GEMINI_MODEL` |
+| Gemini | `gemini-4-hydrogen` | `GEMINI_MODEL` |
 
 Set an override only when the model ID is available to your provider account. Model catalogs, account access, pricing, and quotas can change; verify before deployment. The generator accepts only letters, digits, dot, underscore, colon, slash, and hyphen in model IDs to prevent invalid YAML. Empty override values keep the defaults.
 

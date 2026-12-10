@@ -121,7 +121,7 @@ Minimal NVIDIA-only setup:
 | 1 | `GROQ_API_KEY` | `openai/gpt-oss-20b` | `GROQ_MODEL` |
 | 2 | `MISTRAL_API_KEY` | `ministral-3b-latest` | `MISTRAL_MODEL` |
 | 3 | `NVIDIA_API_KEY` | `nvidia/nemotron-3.5-super-vl-120b-a12b` | `NVIDIA_MODEL` |
-| 4 | `GEMINI_API_KEY` / `GOOGLE_API_KEY` | `gemini-3.8-flash` | `GEMINI_MODEL` |
+| 4 | `GEMINI_API_KEY` / `GOOGLE_API_KEY` | `gemini-4-hydrogen` | `GEMINI_MODEL` |
 
 These model IDs are starting presets, not availability guarantees. Model catalogs, account access, prices, and quotas change. Use the override variable when a preset is unavailable and choose an ID supported by your provider/account. The generator validates model-ID characters before writing YAML. Fallbacks apply only to failure types supported by Hermes/provider; not every quota or authentication error is rerouted.
 
