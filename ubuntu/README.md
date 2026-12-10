@@ -279,7 +279,7 @@ Bagian ini khusus untuk mode **Ubuntu Terminal** pada repo ini. Anda tidak perlu
 
 Mode ini **bukan** Dashboard web Hermes dan bukan VPS Ubuntu penuh dengan systemd. Container menggunakan ttyd serta entrypoint repo untuk terminal dan auto-start Gateway. Dockerfile Ubuntu juga memasang extra `messaging` ke managed Hermes environment pada waktu build, sehingga adapter Telegram/Discord tersedia setelah redeploy; jangan mengandalkan pemasangan dependensi hanya pada filesystem runtime container.
 
-Versi Hermes CLI pada Ubuntu Terminal dipatok melalui `ARG HERMES_VERSION=0.23.6` dan diunduh dari tag upstream yang sama dengan image Dashboard/Variables di Dockerfile root. Saat memperbarui Hermes, ubah kedua pin versi bersama-sama dan biarkan CI membangun kedua image sebelum deploy.
+Versi Hermes CLI pada Ubuntu Terminal dipatok melalui `ARG HERMES_VERSION=1.0.0` dan diunduh dari tag upstream yang sama dengan image Dashboard/Variables di Dockerfile root. Saat memperbarui Hermes, ubah kedua pin versi bersama-sama dan biarkan CI membangun kedua image sebelum deploy.
 
 ## B1. ⚙️ Buat service Railway
 
@@ -354,10 +354,10 @@ Pilih **Full setup**.
 
 Pilihan yang disarankan:
 
-1. **Provider:** pilih **Google AI Studio** untuk Gemini, atau **NVIDIA NIM** jika ingin NVIDIA/Nemotron dan sudah punya NVIDIA API key. Hindari **Nous Portal** tanpa subscription, dan pilih **GitHub Copilot** hanya jika akun Copilot-mu memiliki akses yang sesuai.
+1. **Provider:** pilih provider Google/Gemini yang tersedia pada wizard Hermes v1.0.0, atau **NVIDIA NIM** jika ingin NVIDIA/Nemotron dan sudah punya NVIDIA API key. Hindari **Nous Portal** tanpa subscription, dan pilih **GitHub Copilot** hanya jika akun Copilot-mu memiliki akses yang sesuai.
 2. **API key:** tempel key provider yang sama pada prompt token/key di terminal.
 3. **Base URL:** tekan Enter untuk default jika tidak memakai endpoint custom.
-4. **Model:** pilih model **Gemini Flash** yang tersedia untuk chat cepat, atau model **chat/instruct/reasoning** yang bisa diakses pada NVIDIA. Jangan pilih embedding/reranker untuk chat.
+4. **Model:** pilih model Gemini yang tersedia untuk API key-mu pada katalog/provider aktif, atau model **chat/instruct/reasoning** yang bisa diakses pada NVIDIA. Jangan pilih embedding/reranker untuk chat.
 5. **Reasoning effort:** pilih `medium` untuk tugas umum; `low` jika lebih mengutamakan kecepatan.
 6. **Terminal backend:** pilih **Keep current (local)** jika muncul.
 7. Untuk pilihan tools, memory, browser, skills, dan layanan tambahan, ikuti [peta pilihan wizard](../docs/PANDUAN-DEPLOY-RAILWAY.md#c5a-peta-pilihan-wizard-isi-menu-satu-per-satu).

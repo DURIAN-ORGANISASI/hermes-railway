@@ -1,6 +1,6 @@
 # Panduan Deploy Hermes Railway — dari awal sampai berhasil
 
-Panduan ringkas untuk mencoba ketiga mode dari repository ini: **Dashboard**, **Railway Variables**, dan **Ubuntu Terminal**. Semua mode saat ini memakai Hermes Agent `v0.23.6`; pembaruan versi dilakukan bersamaan pada kedua Dockerfile. Lihat juga [panduan migrasi Railway IaC](RAILWAY-IAC-MIGRATION.md) sebelum 1 Januari 2027.
+Panduan ringkas untuk mencoba ketiga mode dari repository ini: **Dashboard**, **Railway Variables**, dan **Ubuntu Terminal**. Semua mode saat ini memakai Hermes Agent stabil `v1.0.0`; pin image root dan installer Ubuntu harus selalu diperbarui bersamaan. Upstream juga menerbitkan build canary harian, tetapi repo ini tetap memakai stable untuk menghindari prerelease di deployment. Lihat juga [panduan migrasi Railway IaC](RAILWAY-IAC-MIGRATION.md) sebelum 1 Januari 2027.
 
 **Arti tanda:** 🔴 wajib · 🟡 perhatian · 📋 siap salin · ✅ hasil yang benar · 🧰 perbaikan.
 
@@ -330,7 +330,7 @@ hermes setup
 
 | Opsi di menu | Pilihan untuk kebutuhanmu |
 |---|---|
-| **Google AI Studio / Native Gemini API** | ✅ Pilih jika menggunakan Gemini dan punya Google AI Studio API key. |
+| **Google Gemini (provider/plugin yang tersedia pada Hermes v1.0.0)** | ✅ Pilih jika menggunakan Gemini dan punya Google AI Studio API key. |
 | **NVIDIA NIM** | ✅ Pilih jika ingin NVIDIA/Nemotron dan punya NVIDIA API key. |
 | **Groq** | Pilih jika API key Groq sudah tersedia dan ingin model Groq. |
 | **Mistral** | Pilih jika API key Mistral sudah tersedia dan ingin model Mistral. |
@@ -339,7 +339,7 @@ hermes setup
 | **Other / Custom OpenAI-compatible** | Pilih hanya jika memang punya Base URL dan API key provider yang kompatibel. |
 | **Cancel / Back** | Jangan pilih kecuali ingin kembali atau membatalkan. |
 
-🟡 Jika daftar menunjukkan `NVIDIA NIM (82)` atau `Google AI Studio (16)`, angka dalam kurung adalah jumlah model yang tercantum, bukan nomor opsi.
+🟡 Nama dan jumlah model/provider pada wizard dapat berubah mengikuti katalog Hermes; pilih provider yang tersedia dan pastikan model tersebut benar-benar muncul pada daftar akunmu.
 
 ### 3. Pilih metode autentikasi
 
@@ -355,7 +355,7 @@ hermes setup
 
 | Provider | Pilih |
 |---|---|
-| **Google AI Studio** | Model **Gemini Flash** yang tersedia untuk API key-mu, untuk chat umum yang cepat. |
+| **Google AI Studio** | Model Gemini yang tersedia untuk API key-mu pada katalog/provider aktif; jangan menyalin ID model dari dokumentasi versi lama. |
 | **NVIDIA NIM** | Model **chat/instruct/reasoning** yang tersedia untuk akunmu. Jika ada Nemotron yang bisa diakses, pilih itu untuk percakapan dan instruksi. |
 | **Groq** | Model **chat/instruct** yang tersedia di akun Groq. |
 | **Mistral** | Model **chat/instruct** yang tersedia di akun Mistral. |
@@ -444,7 +444,7 @@ Gunakan tabel ini jika wizard menampilkan pertanyaan Yes/No atau menu pemilihan 
 
 Ikuti prompt versi Hermes yang tampil. Contoh alur Google AI Studio:
 
-1. Pilih **Google AI Studio (Native Gemini API)** jika tersedia.
+1. Pilih **Google Gemini** jika tersedia.
 2. Tempel API key saat diminta.
 3. Untuk Base URL, tekan Enter untuk memakai default jika prompt menyediakan default.
 4. Pilih model yang tersedia untuk akunmu.

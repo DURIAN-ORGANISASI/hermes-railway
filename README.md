@@ -257,7 +257,7 @@ Saat ditanya **How would you like to set up Hermes?**, pilih **Full setup**.
 
 Ikuti prompt yang tampil. Untuk contoh Gemini:
 
-1. Provider: **Google AI Studio (Native Gemini API)**.
+1. Provider: pilih provider Google/Gemini yang tersedia pada wizard Hermes v1.0.0; nama dan jalur provider dapat berbeda dari versi sebelumnya.
 2. Masukkan API key Google AI Studio di terminal.
 3. Base URL: tekan Enter untuk default.
 4. Pilih model yang tersedia untuk API key-mu.
@@ -388,7 +388,7 @@ Pola memakai sintaks gitignore-style Railway. `railway.json` masih dicantumkan d
 - Simpan password, API key, token bot, dan `SECRET` di Railway Variables, bukan di kode, README, screenshot, atau log publik.
 - `SECRET` menandatangani sesi. Gunakan nilai acak yang kuat dan stabil antar-redeploy; rotasi jika bocor.
 - Pastikan Volume `/opt/data` terpasang, batasi siapa yang dapat membaca/mengubah Variables, dan backup data penting.
-- Dashboard/Variables dan Ubuntu saat ini sama-sama dipatok ke rilis stabil Hermes Agent `v1.0.0` (8 Desember 2026). Kedua image sengaja memakai versi yang sama agar perilaku CLI, Gateway, dan konfigurasi konsisten. Perubahan major ini membawa banyak perubahan internal dan migrasi plugin; lakukan backup Volume `/opt/data`, periksa Deploy Logs, lalu uji login terminal, `hermes doctor`, dan balasan bot setelah deploy. Jangan menghapus atau membuat ulang Volume saat upgrade.
+- Dashboard/Variables dan Ubuntu saat ini sama-sama dipatok ke rilis stabil Hermes Agent `v1.0.0` (8 Desember 2026). Kedua image sengaja memakai versi yang sama agar perilaku CLI, Gateway, dan konfigurasi konsisten. Perubahan major ini membawa banyak perubahan internal dan migrasi plugin. Upstream menyatakan beberapa pemeriksaan CI/e2e dirilis dengan waiver, sehingga CI repo ini dan pengujian runtime wajib dilihat sebelum deployment; lakukan backup Volume `/opt/data`, periksa Deploy Logs, lalu uji login terminal, `hermes doctor`, dan balasan bot setelah deploy. Jangan menghapus atau membuat ulang Volume saat upgrade.
 - Pantau biaya API model dan izin bot.
 
 ## Troubleshooting
