@@ -257,7 +257,7 @@ Saat ditanya **How would you like to set up Hermes?**, pilih **Full setup**.
 
 Ikuti prompt yang tampil. Untuk contoh Gemini:
 
-1. Provider: pilih provider Google/Gemini yang tersedia pada wizard Hermes v1.0.0; nama dan jalur provider dapat berbeda dari versi sebelumnya.
+1. Provider: pilih provider Google/Gemini yang tersedia pada wizard Hermes v1.0.2; nama dan jalur provider dapat berbeda dari versi sebelumnya.
 2. Masukkan API key Google AI Studio di terminal.
 3. Base URL: tekan Enter untuk default.
 4. Pilih model yang tersedia untuk API key-mu.
