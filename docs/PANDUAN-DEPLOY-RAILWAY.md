@@ -330,7 +330,7 @@ hermes setup
 
 | Opsi di menu | Pilihan untuk kebutuhanmu |
 |---|---|
-| **Google Gemini (provider/plugin yang tersedia pada Hermes v1.0.0)** | ✅ Pilih jika menggunakan Gemini dan punya Google AI Studio API key. |
+| **Google Gemini (provider/plugin yang tersedia pada Hermes v1.0.2)** | ✅ Pilih jika menggunakan Gemini dan punya Google AI Studio API key. |
 | **NVIDIA NIM** | ✅ Pilih jika ingin NVIDIA/Nemotron dan punya NVIDIA API key. |
 | **Groq** | Pilih jika API key Groq sudah tersedia dan ingin model Groq. |
 | **Mistral** | Pilih jika API key Mistral sudah tersedia dan ingin model Mistral. |
