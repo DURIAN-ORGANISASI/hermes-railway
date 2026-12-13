@@ -5,7 +5,7 @@ This repository wraps the upstream Hermes Agent container for Dashboard/Variable
 ## Hermes Agent upstream
 
 - [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) — upstream source, releases, image details, and current license.
-- [Hermes Agent v1.0.0 release](https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.0) — the latest stable release pinned by both runtime modes. The upstream also publishes timestamped canary builds; this repository deliberately tracks stable rather than prerelease builds.
+- [Hermes Agent v1.0.2 release](https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.0) — the latest stable release pinned by both runtime modes. The upstream also publishes timestamped canary builds; this repository deliberately tracks stable rather than prerelease builds.
 - [Upstream MIT License](https://github.com/NousResearch/hermes-agent/blob/main/LICENSE) — the upstream repository currently includes an MIT License; its license file is authoritative for upstream code.
 - [Hermes Docker setup](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/docker.md) — image tags, startup, gateway mode, persistence, and Dashboard deployment.
 - [Hermes Web Dashboard guide](https://github.com/NousResearch/hermes-agent/blob/main/website/docs/user-guide/features/web-dashboard.md) — authentication providers and security recommendations, including basic-auth limitations on public networks.
