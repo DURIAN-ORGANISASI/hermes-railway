@@ -354,7 +354,7 @@ Pilih **Full setup**.
 
 Pilihan yang disarankan:
 
-1. **Provider:** pilih provider Google/Gemini yang tersedia pada wizard Hermes v1.0.0, atau **NVIDIA NIM** jika ingin NVIDIA/Nemotron dan sudah punya NVIDIA API key. Hindari **Nous Portal** tanpa subscription, dan pilih **GitHub Copilot** hanya jika akun Copilot-mu memiliki akses yang sesuai.
+1. **Provider:** pilih provider Google/Gemini yang tersedia pada wizard Hermes v1.0.2, atau **NVIDIA NIM** jika ingin NVIDIA/Nemotron dan sudah punya NVIDIA API key. Hindari **Nous Portal** tanpa subscription, dan pilih **GitHub Copilot** hanya jika akun Copilot-mu memiliki akses yang sesuai.
 2. **API key:** tempel key provider yang sama pada prompt token/key di terminal.
 3. **Base URL:** tekan Enter untuk default jika tidak memakai endpoint custom.
 4. **Model:** pilih model Gemini yang tersedia untuk API key-mu pada katalog/provider aktif, atau model **chat/instruct/reasoning** yang bisa diakses pada NVIDIA. Jangan pilih embedding/reranker untuk chat.
