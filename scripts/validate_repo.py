@@ -5,7 +5,7 @@ import json, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ERRORS = []
-VERSION = "1.0.0"
+VERSION = "1.0.2"
 REQUIRED = [
     ".gitignore","CONTRIBUTING.md","Dockerfile","LICENSE","README.md","README.en.md","SECURITY.md","railway.json",
     ".github/workflows/validate.yml","docs/RAILWAY-IAC-MIGRATION.md","docs/RUST-MIGRATION.md","docs/SOURCES.md",
