@@ -31,8 +31,8 @@ def test_single_provider_configurations():
         ({"GROQ_API_KEY":"groq-test-secret"}, 'provider: "custom:groq"', 'default: "openai/gpt-oss-20b"', "api: https://api.groq.com/openai/v1", "key_env: GROQ_API_KEY"),
         ({"MISTRAL_API_KEY":"mistral-test-secret"}, 'provider: "custom:mistral"', 'default: "ministral-3b-latest"', "api: https://api.mistral.ai/v1", "key_env: MISTRAL_API_KEY"),
         ({"NVIDIA_API_KEY":"nvidia-test-secret"}, 'provider: "nvidia"', 'default: "nvidia/nemotron-3.5-super-vl-120b-a12b"', None, None),
-        ({"GEMINI_API_KEY":"gemini-test-secret"}, 'provider: "gemini"', 'default: "gemini-3.8-flash"', None, None),
-        ({"GOOGLE_API_KEY":"google-alias-test-secret"}, 'provider: "gemini"', 'default: "gemini-3.8-flash"', None, None),
+        ({"GEMINI_API_KEY":"gemini-test-secret"}, 'provider: "gemini"', 'default: "gemini-4-hydrogen"', None, None),
+        ({"GOOGLE_API_KEY":"google-alias-test-secret"}, 'provider: "gemini"', 'default: "gemini-4-hydrogen"', None, None),
     ]
     for values, provider_line, model_line, api_line, key_env_line in cases:
         with tempfile.TemporaryDirectory(prefix="hermes-provider-test-") as temp:
@@ -76,7 +76,7 @@ def test_provider_priority_and_fallback_order():
         expected = [
             '  - provider: "custom:mistral"\n    model: "ministral-3b-latest"',
             '  - provider: "nvidia"\n    model: "nvidia/nemotron-3.5-super-vl-120b-a12b"',
-            '  - provider: "gemini"\n    model: "gemini-3.8-flash"',
+            '  - provider: "gemini"\n    model: "gemini-4-hydrogen"',
         ]
         positions = [content.find(x) for x in expected]
         require(all(x >= 0 for x in positions) and positions == sorted(positions), "fallback order is incorrect")

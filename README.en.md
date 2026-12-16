@@ -251,7 +251,7 @@ Railway uses gitignore-style patterns. `railway.json` remains included for all t
 - Keep passwords, API keys, bot tokens, and `SECRET` in Railway Variables—not in code, README files, screenshots, or public logs.
 - `SECRET` signs sessions. Use a strong random value and keep it stable across redeploys; rotate it if compromised.
 - Ensure the `/opt/data` Volume is mounted, restrict access to Variables, and back up important data.
-- Dashboard/Variables and Ubuntu are both pinned to the stable Hermes Agent `v1.0.0` release (December 8, 2026). Both images intentionally use the same version to keep CLI, Gateway, and configuration behavior aligned. This major release includes substantial internal changes and plugin migrations. Upstream disclosed waived CI/e2e checks for this release, so this repository's CI and post-deploy runtime tests must pass before deployment; back up the `/opt/data` Volume, inspect Deploy Logs, then test terminal login, `hermes doctor`, and bot replies after deployment. Do not delete or recreate the Volume during the upgrade.
+- Dashboard/Variables and Ubuntu are both pinned to the stable Hermes Agent `v1.0.2` release (December 8, 2026). Both images intentionally use the same version to keep CLI, Gateway, and configuration behavior aligned. This major release includes substantial internal changes and plugin migrations. Upstream disclosed waived CI/e2e checks for this release, so this repository's CI and post-deploy runtime tests must pass before deployment; back up the `/opt/data` Volume, inspect Deploy Logs, then test terminal login, `hermes doctor`, and bot replies after deployment. Do not delete or recreate the Volume during the upgrade.
 - Monitor provider API costs and bot permissions.
 
 ## Troubleshooting
